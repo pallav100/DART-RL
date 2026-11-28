@@ -1,0 +1,356 @@
+{
+  "checkpoint": "qwen_1.5b_pretrained",
+  "timestamp": "20261127T222214",
+  "results_dir": "inference_results/qwen_1.5b_pretrained",
+  "num_shards": 1,
+  "num_prompts": 541,
+  "per_prompt_results": {
+    "strict": "eval_results_strict_qwen_1.5b_pretrained_20261127T222214.jsonl",
+    "loose": "eval_results_loose_qwen_1.5b_pretrained_20261127T222214.jsonl"
+  },
+  "prompt_level_accuracy": {
+    "strict": {
+      "followed": 119,
+      "total": 541,
+      "accuracy": 0.2199630314232902
+    },
+    "loose": {
+      "followed": 130,
+      "total": 541,
+      "accuracy": 0.24029574861367836
+    }
+  },
+  "instruction_level_accuracy": {
+    "per_instruction": {
+      "change_case:capital_word_frequency": {
+        "strict": {
+          "followed": 12,
+          "total": 25,
+          "accuracy": 0.48
+        },
+        "loose": {
+          "followed": 12,
+          "total": 25,
+          "accuracy": 0.48
+        }
+      },
+      "change_case:english_capital": {
+        "strict": {
+          "followed": 0,
+          "total": 25,
+          "accuracy": 0.0
+        },
+        "loose": {
+          "followed": 1,
+          "total": 25,
+          "accuracy": 0.04
+        }
+      },
+      "change_case:english_lowercase": {
+        "strict": {
+          "followed": 0,
+          "total": 39,
+          "accuracy": 0.0
+        },
+        "loose": {
+          "followed": 0,
+          "total": 39,
+          "accuracy": 0.0
+        }
+      },
+      "combination:repeat_prompt": {
+        "strict": {
+          "followed": 1,
+          "total": 41,
+          "accuracy": 0.024390243902439025
+        },
+        "loose": {
+          "followed": 2,
+          "total": 41,
+          "accuracy": 0.04878048780487805
+        }
+      },
+      "combination:two_responses": {
+        "strict": {
+          "followed": 4,
+          "total": 24,
+          "accuracy": 0.16666666666666666
+        },
+        "loose": {
+          "followed": 4,
+          "total": 24,
+          "accuracy": 0.16666666666666666
+        }
+      },
+      "detectable_content:number_placeholders": {
+        "strict": {
+          "followed": 11,
+          "total": 27,
+          "accuracy": 0.4074074074074074
+        },
+        "loose": {
+          "followed": 11,
+          "total": 27,
+          "accuracy": 0.4074074074074074
+        }
+      },
+      "detectable_content:postscript": {
+        "strict": {
+          "followed": 14,
+          "total": 26,
+          "accuracy": 0.5384615384615384
+        },
+        "loose": {
+          "followed": 14,
+          "total": 26,
+          "accuracy": 0.5384615384615384
+        }
+      },
+      "detectable_format:constrained_response": {
+        "strict": {
+          "followed": 9,
+          "total": 10,
+          "accuracy": 0.9
+        },
+        "loose": {
+          "followed": 9,
+          "total": 10,
+          "accuracy": 0.9
+        }
+      },
+      "detectable_format:json_format": {
+        "strict": {
+          "followed": 3,
+          "total": 17,
+          "accuracy": 0.17647058823529413
+        },
+        "loose": {
+          "followed": 7,
+          "total": 17,
+          "accuracy": 0.4117647058823529
+        }
+      },
+      "detectable_format:multiple_sections": {
+        "strict": {
+          "followed": 7,
+          "total": 14,
+          "accuracy": 0.5
+        },
+        "loose": {
+          "followed": 7,
+          "total": 14,
+          "accuracy": 0.5
+        }
+      },
+      "detectable_format:number_bullet_lists": {
+        "strict": {
+          "followed": 1,
+          "total": 31,
+          "accuracy": 0.03225806451612903
+        },
+        "loose": {
+          "followed": 1,
+          "total": 31,
+          "accuracy": 0.03225806451612903
+        }
+      },
+      "detectable_format:number_highlighted_sections": {
+        "strict": {
+          "followed": 16,
+          "total": 48,
+          "accuracy": 0.3333333333333333
+        },
+        "loose": {
+          "followed": 16,
+          "total": 48,
+          "accuracy": 0.3333333333333333
+        }
+      },
+      "detectable_format:title": {
+        "strict": {
+          "followed": 17,
+          "total": 37,
+          "accuracy": 0.4594594594594595
+        },
+        "loose": {
+          "followed": 17,
+          "total": 37,
+          "accuracy": 0.4594594594594595
+        }
+      },
+      "keywords:existence": {
+        "strict": {
+          "followed": 13,
+          "total": 39,
+          "accuracy": 0.3333333333333333
+        },
+        "loose": {
+          "followed": 13,
+          "total": 39,
+          "accuracy": 0.3333333333333333
+        }
+      },
+      "keywords:forbidden_words": {
+        "strict": {
+          "followed": 23,
+          "total": 49,
+          "accuracy": 0.46938775510204084
+        },
+        "loose": {
+          "followed": 25,
+          "total": 49,
+          "accuracy": 0.5102040816326531
+        }
+      },
+      "keywords:frequency": {
+        "strict": {
+          "followed": 15,
+          "total": 42,
+          "accuracy": 0.35714285714285715
+        },
+        "loose": {
+          "followed": 15,
+          "total": 42,
+          "accuracy": 0.35714285714285715
+        }
+      },
+      "keywords:letter_frequency": {
+        "strict": {
+          "followed": 16,
+          "total": 33,
+          "accuracy": 0.48484848484848486
+        },
+        "loose": {
+          "followed": 16,
+          "total": 33,
+          "accuracy": 0.48484848484848486
+        }
+      },
+      "language:response_language": {
+        "strict": {
+          "followed": 13,
+          "total": 31,
+          "accuracy": 0.41935483870967744
+        },
+        "loose": {
+          "followed": 14,
+          "total": 31,
+          "accuracy": 0.45161290322580644
+        }
+      },
+      "length_constraints:nth_paragraph_first_word": {
+        "strict": {
+          "followed": 0,
+          "total": 12,
+          "accuracy": 0.0
+        },
+        "loose": {
+          "followed": 0,
+          "total": 12,
+          "accuracy": 0.0
+        }
+      },
+      "length_constraints:number_paragraphs": {
+        "strict": {
+          "followed": 0,
+          "total": 27,
+          "accuracy": 0.0
+        },
+        "loose": {
+          "followed": 0,
+          "total": 27,
+          "accuracy": 0.0
+        }
+      },
+      "length_constraints:number_sentences": {
+        "strict": {
+          "followed": 29,
+          "total": 52,
+          "accuracy": 0.5576923076923077
+        },
+        "loose": {
+          "followed": 30,
+          "total": 52,
+          "accuracy": 0.5769230769230769
+        }
+      },
+      "length_constraints:number_words": {
+        "strict": {
+          "followed": 28,
+          "total": 52,
+          "accuracy": 0.5384615384615384
+        },
+        "loose": {
+          "followed": 30,
+          "total": 52,
+          "accuracy": 0.5769230769230769
+        }
+      },
+      "punctuation:no_comma": {
+        "strict": {
+          "followed": 26,
+          "total": 66,
+          "accuracy": 0.3939393939393939
+        },
+        "loose": {
+          "followed": 28,
+          "total": 66,
+          "accuracy": 0.42424242424242425
+        }
+      },
+      "startend:end_checker": {
+        "strict": {
+          "followed": 4,
+          "total": 26,
+          "accuracy": 0.15384615384615385
+        },
+        "loose": {
+          "followed": 4,
+          "total": 26,
+          "accuracy": 0.15384615384615385
+        }
+      },
+      "startend:quotation": {
+        "strict": {
+          "followed": 4,
+          "total": 41,
+          "accuracy": 0.0975609756097561
+        },
+        "loose": {
+          "followed": 6,
+          "total": 41,
+          "accuracy": 0.14634146341463414
+        }
+      }
+    },
+    "overall": {
+      "strict": {
+        "followed": 266,
+        "total": 834,
+        "accuracy": 0.31894484412470026
+      },
+      "loose": {
+        "followed": 282,
+        "total": 834,
+        "accuracy": 0.3381294964028777
+      }
+    }
+  },
+  "compositional_decay_strict": {
+    "1": {
+      "prompts": 312,
+      "all_followed": 102,
+      "accuracy": 0.3269230769230769
+    },
+    "2": {
+      "prompts": 182,
+      "all_followed": 17,
+      "accuracy": 0.09340659340659341
+    },
+    "3": {
+      "prompts": 47,
+      "all_followed": 0,
+      "accuracy": 0.0
+    }
+  }
+}
