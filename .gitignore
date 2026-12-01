@@ -1,0 +1,2 @@
+# model weights (large)
+model_checkpoints/**/*.safetensors
