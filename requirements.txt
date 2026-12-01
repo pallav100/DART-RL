@@ -12,6 +12,9 @@ nltk                        # the scorer loads NLTK's punkt tokenizer; if that f
 langdetect
 immutabledict
 
+# LoRA fine-tuning (train_lora.py); pyarrow also reads the .parquet datasets in load_dataset.py
+peft
+pyarrow
+
 # Optional
-# pyarrow                   # only to read .parquet datasets with load_dataset.py
-# vllm                      # CUDA GPU machines only (batch_inference_vllm.py); does not install on macOS
+# vllm                     # CUDA GPU machines only (batch_inference_vllm.py); does not install on macOS
