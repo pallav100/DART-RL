@@ -20,6 +20,45 @@ colab_inference.ipynb   the full pipeline on a Colab T4
 load_model.py, load_dataset.py, paths.py      downloads and path constants
 ```
 
+## The framework
+
+Experiments are now run by a small framework instead of notebooks. The notebook cells became plugins in `lean_rl/`, and each experiment is one folder in `experiments/`.
+
+```
+run.py                orchestrator CLI: list, new, run, compare, ui
+lean_rl/
+  methods/            lora_sft, grpo, dpo        (@register_method)
+  rewards/            ifeval_strict, math_exact  (@register_reward)
+  evals/              ifeval, reward_mean        (@register_evaluator)
+  datasets/           loaders (hf_file, jsonl, hf_datasets) and row formatters
+  inference/          greedy generation, hf or vLLM
+  models/             loading, LoRA, merged checkpoint saving
+  runner.py, compare.py
+experiments/<name>/experiment.py   one folder per experiment
+runs/<name>/<run_id>/              config, checkpoints, responses, metrics for each run
+ui/                   demo web UI (python run.py ui)
+tests/smoke_test.py   CPU end-to-end check on a tiny random model
+```
+
+```bash
+python run.py list
+python run.py new my_exp --stages lora_sft,dpo        # scaffolds experiments/my_exp/experiment.py
+python run.py run ifeval_lora_grpo --smoke            # tiny end-to-end check
+python run.py run gsm8k_grpo --set grpo.steps=200 --run_id steps200
+python run.py compare gsm8k_grpo                      # every run and stage, deltas, paired McNemar test
+python run.py ui                                      # http://localhost:8000
+```
+
+To add an experiment, create `experiments/<name>/experiment.py` that defines `experiment = Experiment(...)`, following `experiments/ifeval_lora_grpo`. The framework fixes the pipeline so experiments stay comparable:
+
+- **Fixed:** models and datasets are downloaded from Hugging Face; generation is greedy (vLLM on a GPU, else transformers); evaluation uses a built-in evaluator (`ifeval`, `reward_mean`).
+- **You give:** the Hugging Face links and names (`base_model`, `base_model_name`, `DatasetSpec(repo_id, files, name)`, `push_to` for uploading a stage's checkpoint, `start_from="owner/name"` to continue from a published checkpoint, which needs `HF_TOKEN` to upload), and the stages with their parameters.
+- **You may add:** a data cleanup (`DatasetSpec(clean=fn)`), a reward (`@register_reward`), a row formatter (`@register_formatter`), or a new training algorithm (`@register_method`, see `lean_rl/methods/dpo.py`). `experiments/gsm8k_grpo` shows a reward and a cleanup.
+
+To run an experiment from a Colab cell: `from lean_rl import runner; runner.run_experiment(runner.load_experiment("ifeval_lora_grpo"))`.
+
+The legacy scripts (`training_methods/`, `batch_inference*.py`, `eval/evaluation.py`) and the two Colab notebooks still work and are unchanged. `eval/` also holds the official IFEval scorer, which the framework reuses.
+
 ## Installation
 
 ```bash
@@ -109,7 +148,3 @@ Each is reported strict and loose (loose retries after stripping common response
   year={2025}
 }
 ```
-
-## Acknowledgements
-
-Built on [Qwen2.5](https://huggingface.co/Qwen/Qwen2.5-1.5B), [PEFT](https://github.com/huggingface/peft), [vLLM](https://github.com/vllm-project/vllm), the official [IFEval](https://arxiv.org/abs/2311.07911) scorer and [HuggingFaceH4/ifeval-like-data](https://huggingface.co/datasets/HuggingFaceH4/ifeval-like-data). The README structure follows [TRL](https://github.com/huggingface/trl) and [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF).
