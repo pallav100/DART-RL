@@ -1,11 +1,11 @@
-"""Load a dataset file from the Hugging Face Hub into memory, stored under dataset/<dataset_name>/.
+"""Load a dataset file from the Hugging Face Hub into memory. Nothing is stored in the project: the file is
+fetched into the Hugging Face cache (downloaded once, then read from the cache).
 
-    from load_dataset import Dataset
+    from laser.datasets.hub import Dataset
 
     ds = Dataset.from_hub(
         repo_id="google/IFEval",
         filename="ifeval_input_data.jsonl",
-        dataset_name="ifeval",
     )
 
 Supported file types: .jsonl, .csv (all values are strings), .parquet (needs pyarrow).
@@ -19,8 +19,6 @@ from pathlib import Path
 from typing import Any, overload
 
 from huggingface_hub import hf_hub_download
-
-import paths
 
 Record = dict[str, Any]
 
@@ -61,26 +59,16 @@ class Dataset:
         self._records: list[Record] = list(records)
 
     @classmethod
-    def from_hub(cls, repo_id: str, filename: str, dataset_name: str) -> Dataset:
-        """Load `filename` from the Hub dataset repo `repo_id`.
+    def from_hub(cls, repo_id: str, filename: str, dataset_name: str | None = None) -> Dataset:
+        """Load `filename` from the Hub dataset repo `repo_id`, through the Hugging Face cache.
 
-        The file is kept at dataset/<dataset_name>/<filename>. If it is already there it is
-        read with no network call; otherwise it is downloaded there once. 
+        `dataset_name` is accepted for backward compatibility and ignored.
         """
         suffix = Path(filename).suffix.lower()
         if suffix not in _READERS:
             raise ValueError(f"Unsupported file type '{suffix}'. Supported: {sorted(_READERS)}")
 
-        local_dir = paths.DATASET_ROOT / dataset_name
-        local_path = local_dir / filename
-        if not local_path.exists():
-            local_dir.mkdir(parents=True, exist_ok=True)
-            hf_hub_download(
-                repo_id=repo_id,
-                filename=filename,
-                repo_type="dataset",
-                local_dir=str(local_dir),
-            )
+        local_path = Path(hf_hub_download(repo_id=repo_id, filename=filename, repo_type="dataset"))
         return cls(_READERS[suffix](local_path))
 
     # ------------------------------------------------------------------
