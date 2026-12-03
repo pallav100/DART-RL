@@ -121,6 +121,17 @@ def push_checkpoint(ckpt: Path, repo_id: str):
     log(f"uploaded {ckpt.parent.name} to https://huggingface.co/{repo_id}")
 
 
+def select_phases(exp: Experiment, stages):
+    """stages: None (everything) or tokens: 'base' / 'eval:base' (score the base model), '<stage>' (train + score it),
+    'train:<stage>' (train only), 'eval:<stage>' (score only). Returns (train(name), evaluate(label))."""
+    sel, names = set(stages or []), {s.name for s in exp.stages}
+    for t in sel:
+        kind, _, name = t.rpartition(":")
+        if (kind not in ("", "train", "eval")) or name not in names | {"base"} or (kind == "train" and name == "base"):
+            raise SystemExit(f"--stages {t}: use base, <stage>, train:<stage> or eval:<stage> (stages: {sorted(names)})")
+    return (lambda n: not sel or n in sel or f"train:{n}" in sel), (lambda n: not sel or n in sel or f"eval:{n}" in sel)
+
+
 def run_experiment(exp: Experiment, run_id=None, overrides=(), smoke=False, stages=None, skip_eval=False) -> Path:
     overrides = list(overrides)
     apply_overrides(exp, overrides, smoke)
@@ -131,55 +142,56 @@ def run_experiment(exp: Experiment, run_id=None, overrides=(), smoke=False, stag
     sfile = run_dir / "benchmark_summary.json"
     summary = json.loads(sfile.read_text()) if sfile.exists() else {}
     log(f"run {exp.name}/{run_id}")
+    train, evaluate = select_phases(exp, stages)
 
     base = resolve_model(exp.base_model)
     eval_records = None if skip_eval else datasets.build_records(exp.eval.dataset)
-    if eval_records is not None and exp.eval.before_training:
+    if eval_records is not None and exp.eval.before_training and evaluate("base"):
         _evaluate(exp, "base", base, run_dir, eval_records, summary)
         sfile.write_text(json.dumps(summary, indent=2))
 
     checkpoints, previous = {"base": base}, "base"
     for st in exp.stages:
         start = st.start_from or previous
-        if "/" in start and start not in checkpoints:      # a Hugging Face checkpoint link, e.g. a LoRA model trained earlier
-            checkpoints[start] = resolve_model(start)
-        if start not in checkpoints:
-            raise SystemExit(f"stage '{st.name}' starts from '{start}', which has not run (order matters)")
         ckpt = run_dir / "stages" / st.name / "checkpoint"
+        if train(st.name):
+            if "/" in start and start not in checkpoints:      # a Hugging Face checkpoint link, e.g. a LoRA model trained earlier
+                checkpoints[start] = resolve_model(start)
+            if start not in checkpoints:
+                raise SystemExit(f"stage '{st.name}' starts from '{start}', which has not run (order matters)")
         checkpoints[st.name], previous = str(ckpt), st.name
-        if stages and st.name not in stages:
-            continue
-        done = ckpt.parent / "result.json"
-        if done.exists():
-            log(f"stage '{st.name}' already done, skipping")
-        else:
-            method = METHODS.get(st.method)
-            name = ref_name(st.method)
-            params = {**METHODS.meta.get(name, {}).get("defaults", {}), **st.params}
-            reward = None
-            if st.reward:
-                fn, rp = REWARDS.get(st.reward), st.reward_params
-                reward = lambda record, response, fn=fn, rp=rp: fn(record, response, **rp)
-            records = datasets.build_records(st.dataset) if st.dataset else []
-            allowed = METHODS.meta.get(name, {}).get("overridable", {})
-            if set(st.overrides) - set(allowed):
-                raise SystemExit(f"stage '{st.name}': {name} cannot override {sorted(set(st.overrides) - set(allowed))}; it allows {sorted(allowed) or 'nothing'}")
-            info = {"stage": st.name, "run_dir": run_dir, "start_model": checkpoints[start], "params": params, "records": records}
-            if st.before:
-                st.before(info)
-            log(f"stage '{st.name}' ({name}) from '{start}': {len(records)} records, params {params}")
-            started = datetime.now()
-            result = method(methods.StageContext(checkpoints[start], str(ckpt), records, params, exp.seed, reward, st.overrides))
-            free_gpu()                       # the stage's model and optimizer are out of scope: hand the GPU back before evaluation
-            result.update(stage=st.name, method=name, started_from=start, params=params,
-                          wall_seconds=(datetime.now() - started).total_seconds())
-            done.write_text(json.dumps(result, indent=2, default=str))
-            if st.after:
-                st.after({**info, "checkpoint": str(ckpt), "result": result})
-        if st.push_to and not (ckpt.parent / "pushed.json").exists():
-            push_checkpoint(ckpt, st.push_to)
-            (ckpt.parent / "pushed.json").write_text(json.dumps({"repo": st.push_to}))
-        if eval_records is not None and st.eval:
+        if train(st.name):
+            done = ckpt.parent / "result.json"
+            if done.exists():
+                log(f"stage '{st.name}' already done, skipping")
+            else:
+                method = METHODS.get(st.method)
+                name = ref_name(st.method)
+                params = {**METHODS.meta.get(name, {}).get("defaults", {}), **st.params}
+                reward = None
+                if st.reward:
+                    fn, rp = REWARDS.get(st.reward), st.reward_params
+                    reward = lambda record, response, fn=fn, rp=rp: fn(record, response, **rp)
+                records = datasets.build_records(st.dataset) if st.dataset else []
+                allowed = METHODS.meta.get(name, {}).get("overridable", {})
+                if set(st.overrides) - set(allowed):
+                    raise SystemExit(f"stage '{st.name}': {name} cannot override {sorted(set(st.overrides) - set(allowed))}; it allows {sorted(allowed) or 'nothing'}")
+                info = {"stage": st.name, "run_dir": run_dir, "start_model": checkpoints[start], "params": params, "records": records}
+                if st.before:
+                    st.before(info)
+                log(f"stage '{st.name}' ({name}) from '{start}': {len(records)} records, params {params}")
+                started = datetime.now()
+                result = method(methods.StageContext(checkpoints[start], str(ckpt), records, params, exp.seed, reward, st.overrides))
+                free_gpu()                       # the stage's model and optimizer are out of scope: hand the GPU back before evaluation
+                result.update(stage=st.name, method=name, started_from=start, params=params,
+                              wall_seconds=(datetime.now() - started).total_seconds())
+                done.write_text(json.dumps(result, indent=2, default=str))
+                if st.after:
+                    st.after({**info, "checkpoint": str(ckpt), "result": result})
+            if st.push_to and not (ckpt.parent / "pushed.json").exists():
+                push_checkpoint(ckpt, st.push_to)
+                (ckpt.parent / "pushed.json").write_text(json.dumps({"repo": st.push_to}))
+        if eval_records is not None and st.eval and evaluate(st.name):
             _evaluate(exp, st.name, ckpt, run_dir, eval_records, summary, st.metrics, st.exclude_metrics)
             sfile.write_text(json.dumps(summary, indent=2))
     log(f"done: {run_dir}")

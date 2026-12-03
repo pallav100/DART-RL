@@ -9,24 +9,24 @@ Each experiment is self-contained: its models, data, training scripts, results a
 ## Repository layout
 
 ```
-training_methods/   training scripts (train_lora.py, train_grpo.py)
-eval/               benchmark scorers and evaluation.py
-dataset/            local datasets
-model_checkpoints/  base and fine-tuned checkpoints (weights are git-ignored)
-inference_results/  model responses as JSONL shards, one folder per checkpoint
-benchmarks/         benchmark reports and per-prompt results
-batch_inference.py, batch_inference_vllm.py   greedy inference (local / vLLM on CUDA)
-colab_inference.ipynb   the full pipeline on a Colab T4
-load_model.py, load_dataset.py, paths.py      downloads and path constants
+experiments/<experiment>/   design time: experiment.py (stages, metrics, customisation), plus its own eval/ scorer and legacy/ scripts
+runs/<experiment>/<run_id>/ runtime: benchmarks/, benchmark_summary.json, stages/, config.json
+laser/                      built-in logic of every stage: methods, rewards, evals, datasets, models, inference
+experiment_engine/, ui/, tests/, run.py   Colab driver, web UI, smoke test, CLI
+benchmarks/, training_logs/, jobs/, notebooks/   earlier results and local tooling, kept at the root
 ```
+Datasets and models are not stored in the project. They are read from the Hugging Face cache (downloaded on first use).
+The notebook-era scripts (`training_methods/`, `batch_inference*.py`, `load_model.py`, `test_model.py`, `paths.py`, `colab_*.ipynb`) live in `experiments/ifeval_lora_grpo/legacy/`.
 
 ## The framework
 
-Experiments are now run by a small framework instead of notebooks. The notebook cells became plugins in `lean_rl/`, and each experiment is one folder in `experiments/`.
+`laser/` is an installable package (`pip install git+https://github.com/<you>/<repo>`, see `pyproject.toml`). It reads `experiments/` and writes `runs/` in the folder you run from (or `$LASER_HOME`). `experiments/` is design time and is not pushed: a Colab run installs the package from the repo and copies the experiment's own files into notebook cells. The notebook shows one cell per phase (`python -m laser run <name> --stages eval:base | train:<stage> | eval:<stage>`).
+
+Experiments are now run by a small framework instead of notebooks. The notebook cells became plugins in `laser/`, and each experiment is one folder in `experiments/`.
 
 ```
 run.py                orchestrator CLI: list, new, run, compare, ui
-lean_rl/
+laser/
   methods/            lora_sft, grpo, dpo        (@register_method)
   rewards/            ifeval_strict, math_exact  (@register_reward)
   evals/              ifeval, reward_mean        (@register_evaluator)
@@ -52,19 +52,21 @@ python run.py ui                                      # http://localhost:8000
 To add an experiment, create `experiments/<name>/experiment.py` that defines `experiment = Experiment(...)`, following `experiments/ifeval_lora_grpo`. The framework fixes the pipeline so experiments stay comparable:
 
 - **Fixed:** models and datasets are downloaded from Hugging Face; generation is greedy (vLLM on a GPU, else transformers); evaluation uses a built-in evaluator (`ifeval`, `reward_mean`).
-- **You give:** the Hugging Face links and names (`base_model`, `base_model_name`, `DatasetSpec(repo_id, files, name)`, `push_to` for uploading a stage's checkpoint, `start_from="owner/name"` to continue from a published checkpoint, which needs `HF_TOKEN` to upload), and the stages with their parameters.
-- **You may add:** a data cleanup (`DatasetSpec(clean=fn)`), a reward (`@register_reward`), a row formatter (`@register_formatter`), or a new training algorithm (`@register_method`, see `lean_rl/methods/dpo.py`). `experiments/gsm8k_grpo` shows a reward and a cleanup.
+- **You give:** the Hugging Face links and names (`base_model`, `DatasetSpec(repo_id, files, name)`, `push_to` for uploading a stage's checkpoint, `start_from="owner/name"` to continue from a published checkpoint, which needs `HF_TOKEN` to upload), and the stages with their parameters.
+- **You may add:** a data cleanup (`DatasetSpec(clean=fn)`), a reward (`@register_reward`), a row formatter (`@register_formatter`), or a new training algorithm (`@register_method`, see `laser/methods/dpo.py`). `experiments/gsm8k_grpo` shows a reward and a cleanup.
 
-To run an experiment from a Colab cell: `from lean_rl import runner; runner.run_experiment(runner.load_experiment("ifeval_lora_grpo"))`.
+**Colab is the run engine.** `experiment_engine/` runs an experiment on your own Colab session through the Colab MCP server, with no Google setup in this app. Press Run in the UI (or `python run.py colab <experiment> [--smoke]`): a Colab tab opens, you approve the connection and choose a GPU runtime, and LASER installs the code, starts the run, shows basic progress (step, stage) and any error (cell, stage, message), then copies the metrics and responses into `runs/<experiment>/<run_id>/` here. Weights stay on the Colab VM unless a stage uses `push_to`. Needs `pip install -r requirements.txt` (includes `uv` and `mcp`). Your Hugging Face token is saved in `credentials.json` in the project folder (git-ignored). If a step fails the run pauses and keeps watching the notebook: it waits while a cell is running, continues once you fix the cell, and re-runs it if it is still failing. After a failure that ended the run, press Resume (`--resume <run_id>`) to reconnect and continue; finished stages are skipped. `--notebook-only` writes a notebook to run by hand.
 
-The legacy scripts (`training_methods/`, `batch_inference*.py`, `eval/evaluation.py`) and the two Colab notebooks still work and are unchanged. `eval/` also holds the official IFEval scorer, which the framework reuses.
+To run an experiment from a Colab cell: `from laser import runner; runner.run_experiment(runner.load_experiment("ifeval_lora_grpo"))`.
+
+The legacy scripts (`experiments/ifeval_lora_grpo/legacy/`: `training_methods/`, `batch_inference*.py`, `experiments/ifeval_lora_grpo/eval/evaluation.py`) and the two Colab notebooks still work and are unchanged. `experiments/ifeval_lora_grpo/eval/` also holds the official IFEval scorer, which the framework reuses.
 
 ## Installation
 
 ```bash
 pip install -r requirements.txt
 pip install vllm   # optional, CUDA GPUs only, for batch_inference_vllm.py
-python load_model.py   # downloads Qwen/Qwen2.5-1.5B to model_checkpoints/qwen_1.5b_pretrained
+python experiments/ifeval_lora_grpo/legacy/load_model.py   # downloads Qwen/Qwen2.5-1.5B to model_checkpoints/qwen_1.5b_pretrained (legacy scripts only)
 ```
 
 ## Experiments
@@ -107,7 +109,7 @@ Each is reported strict and loose (loose retries after stripping common response
 1. **Inference** (output goes to `inference_results/<model>/`):
 
    ```bash
-   python batch_inference.py \
+   python experiments/ifeval_lora_grpo/legacy/batch_inference.py \
      --model_path model_checkpoints/qwen_1.5b_pretrained \
      --dataset_path dataset/ifeval/ifeval_input_data.jsonl
    ```
@@ -115,13 +117,13 @@ Each is reported strict and loose (loose retries after stripping common response
 2. **LoRA fine-tuning:**
 
    ```bash
-   python training_methods/train_lora.py --max_len 2048
+   python experiments/ifeval_lora_grpo/legacy/training_methods/train_lora.py --max_len 2048
    ```
 
 3. **GRPO** from the LoRA checkpoint:
 
    ```bash
-   python training_methods/train_grpo.py \
+   python experiments/ifeval_lora_grpo/legacy/training_methods/train_grpo.py \
      --model_path model_checkpoints/qwen_1.5b_ft_0001 \
      --steps 50 --max_new_tokens 2048
    ```
@@ -131,12 +133,12 @@ Each is reported strict and loose (loose retries after stripping common response
 4. **Evaluate** one folder per checkpoint:
 
    ```bash
-   python eval/evaluation.py --results_dir inference_results/qwen_1.5b_grpo
+   python experiments/ifeval_lora_grpo/eval/evaluation.py --results_dir inference_results/qwen_1.5b_grpo
    ```
 
    This writes `benchmarks/benchmark_<checkpoint>_<timestamp>.json` plus the per-prompt strict and loose results.
 
-5. **Colab (T4):** open `colab_inference.ipynb`, select a T4 runtime and run the cells in order. Session storage is cleared when the session ends, so download the checkpoint zips and `inference_results.zip` right after the last cell.
+5. **Colab (T4):** open `experiments/ifeval_lora_grpo/legacy/colab_LoRA.ipynb`, select a T4 runtime and run the cells in order. Session storage is cleared when the session ends, so download the checkpoint zips and `inference_results.zip` right after the last cell.
 
 ## Citation
 

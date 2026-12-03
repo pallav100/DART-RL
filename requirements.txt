@@ -16,5 +16,9 @@ immutabledict
 peft
 pyarrow
 
+# Colab backend: runs the Colab MCP server (uv provides the `uvx` launcher) and talks to it (mcp)
+uv
+mcp
+
 # Optional
 # vllm                     # CUDA GPU machines only (batch_inference_vllm.py); does not install on macOS
