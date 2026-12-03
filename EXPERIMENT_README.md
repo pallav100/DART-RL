@@ -1,8 +1,8 @@
-# LEAN-RL
+# LASER
 
-**Lab for Efficient Alignment of Networks via Reinforcement Learning**
+**L**ab for **A**lignment & **S**pecialization via **E**xperimental **R**einforcement learning
 
-LEAN-RL is a research repo for studying how to align language models efficiently with reinforcement learning. It holds small, reproducible post-training experiments (SFT, RL with verifiable rewards, benchmarking) that run on a single free Colab T4.
+LASER is a research repo for studying how to align language models efficiently with reinforcement learning. It holds small, reproducible post-training experiments (SFT, RL with verifiable rewards, benchmarking) that run on a single free Colab T4.
 
 ## Objective
 
@@ -138,15 +138,11 @@ IFEval, 541 prompts, greedy decoding, max 2048 new tokens. All values in %.
 ## Repository layout
 
 ```
-training_methods/   training scripts (train_lora.py, train_grpo.py)
-eval/               official IFEval scorer and evaluation.py
-dataset/            local datasets
-model_checkpoints/  base and fine-tuned checkpoints (weights are git-ignored)
-inference_results/  model responses as JSONL shards, one folder per checkpoint
-benchmarks/         benchmark reports and per-prompt results
-training_logs/      per-step GRPO training logs
-batch_inference.py, batch_inference_vllm.py   greedy inference (local / vLLM on CUDA)
-colab_inference.ipynb   LoRA and GRPO pipeline on a Colab T4
-colab_grpo.ipynb        GRPO-only notebook (loads the LoRA checkpoint from Hugging Face)
-load_model.py, load_dataset.py, paths.py      downloads and path constants
+experiments/<experiment>/   design time: experiment.py (stages, metrics, customisation), plus its own eval/ scorer and legacy/ scripts
+runs/<experiment>/<run_id>/ runtime: benchmarks/, benchmark_summary.json, stages/, config.json
+laser/                      built-in logic of every stage: methods, rewards, evals, datasets, models, inference
+experiment_engine/, ui/, tests/, run.py   Colab driver, web UI, smoke test, CLI
+benchmarks/, training_logs/, jobs/, notebooks/   earlier results and local tooling, kept at the root
 ```
+Datasets and models are not stored in the project. They are read from the Hugging Face cache (downloaded on first use).
+The notebook-era scripts (`training_methods/`, `batch_inference*.py`, `load_model.py`, `test_model.py`, `paths.py`, `colab_*.ipynb`) live in `experiments/ifeval_lora_grpo/legacy/`.
