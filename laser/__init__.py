@@ -3,6 +3,7 @@ algorithms, rewards, extra metrics, data cleanup, small before/after steps, or o
 from . import paths  # noqa: F401
 from .registry import METHODS, REWARDS, EVALUATORS, FORMATTERS, METRICS, register_method, register_reward, register_formatter, register_metric
 from .spec import DatasetSpec, Stage, EvalSpec, Experiment, EvalResult
+from .rewards.ifeval import use_scorer as use_ifeval_scorer
 
 __all__ = ["DatasetSpec", "Stage", "EvalSpec", "Experiment", "EvalResult",
-           "register_method", "register_reward", "register_formatter", "register_metric"]
+           "register_method", "register_reward", "register_formatter", "register_metric", "use_ifeval_scorer"]

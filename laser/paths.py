@@ -9,4 +9,3 @@ from pathlib import Path
 ROOT = Path(os.environ.get("LASER_HOME") or Path.cwd()).resolve()
 EXPERIMENTS_DIR = ROOT / "experiments"
 RUNS_DIR = ROOT / "runs"
-EVAL_DIR = EXPERIMENTS_DIR / "ifeval_lora_grpo" / "eval"   # Google's official IFEval scorer, kept as-is
