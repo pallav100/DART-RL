@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LASER</title>
+<style>
+:root{--nav:#1e293b;--navink:#cbd5e1;--bg:#f3f4fb;--card:#fff;--ink:#14171c;--mute:#667085;--line:#e4e7ec;--accent:#4f46e5;--accent2:#0ea5a4;--warn:#d97706;--code:#0f172a;--codeink:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--nav:#0b1220;--navink:#94a3b8;--bg:#0e1116;--card:#171b22;--ink:#e8eaee;--mute:#98a2b3;--line:#2a303a;--accent:#8b87ff;--accent2:#2dd4bf;--warn:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--nav);color:#fff;flex-wrap:wrap;border-bottom:3px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header h1{font-size:18px;margin:0;letter-spacing:.01em}header small{color:var(--navink);opacity:.8}
+.badge{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.35);color:var(--navink)}
+.badge.live{color:#5eead4;border-color:#5eead4}.badge.demo{color:#fcd34d;border-color:#fcd34d}
+nav{margin-left:auto;display:flex;gap:6px}nav button{background:none;border:1px solid transparent;color:var(--navink);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button:hover{background:rgba(255,255,255,.1)}nav button.on{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 -2px 0 var(--accent2);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.card.exp{border-top:4px solid var(--accent)}.card.exp:nth-child(even){border-top-color:var(--accent2)}
+.card.click{cursor:pointer;transition:transform .12s,box-shadow .12s}.card.click:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 16px rgba(79,70,229,.18)}
+.id{font:12px ui-monospace,monospace;color:var(--mute)}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:13px;margin:26px 0 10px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--line);padding-bottom:4px}
+p{margin:4px 0}.mute{color:var(--mute)}.tag{font-size:12px;background:var(--bg);border:1px solid var(--line);padding:1px 8px;border-radius:99px;margin-right:4px}
+.pipe{display:flex;align-items:stretch;flex-wrap:wrap;margin:8px 0;row-gap:8px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:140px}
+.node b{display:block}.node span{font-size:12px;color:var(--mute)}
+.arrow{align-self:center;padding:0 8px;color:var(--mute)}
+.node{border-left:4px solid var(--accent)}.node.base{border-style:dashed;border-left-color:var(--warn)}.node.eval{border-color:var(--accent2);border-left-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,var(--card))}
+button.pri{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button.back{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0;margin-bottom:12px;font-weight:600}
+button.back:hover{text-decoration:underline}
+button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.5;margin:8px 0}
+code{font-size:.92em}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.row select{flex:1}
+.bars{display:grid;grid-template-columns:minmax(140px,280px) minmax(0,1fr) 56px;gap:6px 10px;align-items:center;font-size:13px}.bars>span{min-width:0;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:14px;align-items:start}.split pre{margin:0}
+.bar{height:14px;border-radius:4px;background:var(--accent)}.bar.s1{background:var(--accent2)}.bar.s2{background:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
+.hint{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin:16px 0}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.pbar>div{height:100%;background:var(--accent2);transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chips .tag{margin:0}.chips .done{color:var(--accent2)}.chips .failed{color:var(--warn);border-color:var(--warn)}.chips .running{color:var(--accent);border-color:var(--accent)}
+.alert{position:fixed;top:72px;right:16px;max-width:min(440px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--warn);border-left:5px solid var(--warn);border-radius:10px;padding:12px 38px 12px 14px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:9}.alert b{display:block;margin-bottom:4px}.alert .x{position:absolute;top:6px;right:10px;background:none;border:0;font-size:18px;color:var(--mute);cursor:pointer}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--code);color:var(--codeink);padding:10px 16px;border-radius:10px;font-size:13px;max-width:92vw}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+@media(max-width:560px){.bars{grid-template-columns:100px 1fr 48px}header{padding:12px 16px}}
+</style></head>
+<body>
+<header><h1>LASER</h1><small>Lab for Alignment &amp; Specialization via Experimental Reinforcement learning</small><span id="mode" class="badge">…</span>
+<nav id="nav"></nav></header>
+<main id="app"></main>
+<script>
+// Demo data, used when no backend is running. The IFEval numbers are the real ones from the README.
+const DEMO = {experiments:[
+ {name:"ifeval_lora_grpo",title:"Instruction Following: LoRA SFT + GRPO",description:"LoRA SFT then GRPO against the official IFEval checker, scored on the 541 IFEval prompts.",tags:["sft","rl","verifiable-reward"],base_model:"Qwen/Qwen2.5-1.5B",
+  stages:[{name:"lora",method:"lora_sft",params:{epochs:2,lr:1e-4,rank:16}},{name:"grpo",method:"grpo",reward:"ifeval_strict",params:{steps:50,group_size:8,lr:1e-5}}],
+  eval:{evaluator:"ifeval"},
+  runs:[{id:"run1",label:"base",metrics:{prompt_acc_strict:.220,prompt_acc_loose:.240,instruction_acc_strict:.319,instruction_acc_loose:.338}},
+        {id:"run1",label:"lora",metrics:{prompt_acc_strict:.392,prompt_acc_loose:.433,instruction_acc_strict:.506,instruction_acc_loose:.549}},
+        {id:"run1",label:"grpo",metrics:{prompt_acc_strict:.392,prompt_acc_loose:.436,instruction_acc_strict:.502,instruction_acc_loose:.544}},
+        // illustrative only, to show how two runs line up (not a real result):
+        {id:"example_lr5e-6",label:"base",metrics:{prompt_acc_strict:.220,prompt_acc_loose:.240,instruction_acc_strict:.319,instruction_acc_loose:.338}},
+        {id:"example_lr5e-6",label:"lora",metrics:{prompt_acc_strict:.392,prompt_acc_loose:.433,instruction_acc_strict:.506,instruction_acc_loose:.549}},
+        {id:"example_lr5e-6",label:"grpo",metrics:{prompt_acc_strict:.400,prompt_acc_loose:.441,instruction_acc_strict:.508,instruction_acc_loose:.551}}],
+  run_configs:{run1:{overrides:[]},"example_lr5e-6":{overrides:["grpo.lr=5e-6"]}}},
+ {name:"gsm8k_grpo",title:"Math Reasoning: SFT + GRPO on GSM8K",description:"Math reasoning: SFT on worked solutions, then GRPO with an exact-match reward.",tags:["math","reasoning","rl"],base_model:"Qwen/Qwen2.5-0.5B",
+  stages:[{name:"sft",method:"lora_sft",params:{epochs:1}},{name:"grpo",method:"grpo",reward:"math_exact",params:{steps:100,group_size:8}}],eval:{evaluator:"reward_mean"},runs:[]}],
+ registry:{methods:{lora_sft:{description:"LoRA supervised fine-tuning on prompt/response pairs."},grpo:{description:"Group Relative Policy Optimization against a verifiable reward."},dpo:{description:"Direct Preference Optimization on chosen/rejected pairs."}},
+  rewards:["ifeval_strict","math_exact"],evaluators:["ifeval","reward_mean"]}};
+
+let D = DEMO, live = false, view = "home", sel = null, logTimer = null;
+const draft = {name:"my_experiment",model:"Qwen/Qwen2.5-0.5B",dataset:"openai/gsm8k",files:"main/train-00000-of-00001.parquet",format:"gsm8k",stages:["lora_sft","grpo"]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const pct = v => (v*100).toFixed(1) + "%";
+function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 3500); }
+
+async function boot(){
+  try { const r = await fetch("/api/overview"); if(!r.ok) throw 0; D = await r.json(); live = true; } catch(e){ D = DEMO; live = false; }
+  $("#mode").textContent = live ? "live: reading experiments/ and runs/" : "demo data, no backend";
+  $("#mode").className = "badge " + (live ? "live" : "demo");
+  if(!sel || !D.experiments.some(e => e.name === sel)) sel = D.experiments[0]?.name;
+  render();
+}
+function render(){
+    $("#nav").innerHTML = [["home","Experiments"],["new","New experiment"],["compare","Compare"],["env","Configure env"]]
+    .map(([k,t]) => `<button class="${(view===k||((view==="detail"||view==="edit")&&k==="home"))?"on":""}" onclick="go('${k}')">${t}</button>`).join("");
+  clearTimeout(logTimer);
+  $("#app").innerHTML = ({home, detail, new:newView, compare, edit:editView, env:envView})[view]();
+  if(view === "detail") pollRuns(sel);
+}
+function go(v){ if(v !== "detail") banner(null); view = v; render(); scrollTo(0,0); }
+function openExp(n){ sel = n; go("detail"); }
+
+function home(){
+  return `<div class="grid">${D.experiments.map(e => `<div class="card exp click" onclick="openExp('${e.name}')"><h2>${esc(e.title||e.name)}</h2><span class="id">${e.name}</span><p class="mute">${esc(e.description)}</p>
+    <p style="margin-top:10px">${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</p>
+    <p class="mute" style="font-size:13px">${esc(e.base_model)} → ${e.stages.map(s=>s.method).join(" → ")}</p></div>`).join("")}
+    <div class="card click" onclick="go('new')" style="display:grid;place-items:center;border-style:dashed;min-height:140px"><span class="mute">+ New experiment</span></div></div>
+  <div class="hint">An experiment is a folder: <code>experiments/&lt;name&gt;/experiment.py</code>. It declares Hugging Face model and dataset links, and the training stages (LoRA, GRPO, DPO, ...) with their parameters. Loading, inference and evaluation are the framework's fixed pipeline; the file may add a data cleanup, a reward or a new training algorithm. <code>python run.py run &lt;name&gt;</code> does the rest.</div>`;
+}
+function detail(){
+  const e = D.experiments.find(x => x.name === sel); if(!e) return home();
+  const stages = e.stages.map(s => `<span class="arrow">→</span><div class="node"><b>${esc(s.name)}</b><span>${s.method}${s.reward?" · reward: "+s.reward:""}</span></div><span class="arrow">→</span><div class="node eval"><b>eval</b><span>${e.eval?.evaluator||""}</span></div>`).join("");
+  const last = e.stages.at(-1)?.name || "stage";
+  return `<button class="back" onclick="go('home')">← All experiments</button><h2>${esc(e.title||e.name)}</h2><span class="id">${e.name}</span><p class="mute">${esc(e.description)}</p>
+  <h3>Pipeline</h3><div class="pipe"><div class="node base"><b>base</b><span>${esc(e.base_model)}</span></div><span class="arrow">→</span><div class="node eval"><b>eval</b><span>baseline</span></div>${stages}</div>
+  <h3>Stage settings</h3><div class="card" style="overflow:auto"><table><tr><th>stage</th><th>method</th><th>overrides of the method defaults</th><th>custom steps</th></tr>${e.stages.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.method}</td><td><code>${esc(JSON.stringify(s.params||{}))}</code></td><td>${customSteps(s).map(c=>`<span class="tag">${esc(c)}</span>`).join("")||'<span class="mute">none</span>'}</td></tr>`).join("")}</table>${(e.eval?.metrics||[]).length||e.eval?.after?`<p class="mute" style="margin-top:8px">Evaluation adds: ${[...(e.eval.metrics||[]).map(m=>"metric "+m), ...(e.eval.after?["after-eval step "+e.eval.after]:[])].map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</p>`:""}</div>
+  <h3>Run</h3><div class="row"><button class="pri" onclick="run('${e.name}',false)">Run on Colab</button><button class="sec" onclick="openEdit('${e.name}')">Edit experiment</button><button class="sec" onclick="run('${e.name}',true)">Smoke test on Colab</button>
+  <button class="sec" onclick="navigator.clipboard?.writeText('python run.py run ${e.name}');toast('copied')">Copy command</button></div>
+  <pre>python run.py run ${e.name} --set ${last}.lr=5e-6 --run_id lr5e-6   # override any stage parameter, keep runs side by side</pre><pre id="log" hidden style="white-space:pre-wrap"></pre>
+  <h3>Colab runs</h3><div id="colabruns">${runsPanel()}</div>
+  <h3>Results</h3>${(e.runs||[]).length ? bars(e.runs) : '<div class="card mute">No runs yet.</div>'}`;
+}
+function customSteps(s){   // the optional pieces a stage adds on top of the built-in method
+  const out = [];
+  if(s.dataset?.clean) out.push("clean: " + s.dataset.clean);
+  if(s.dataset && s.dataset.format && !["identity"].includes(s.dataset.format)) out.push("format: " + s.dataset.format);
+  if(s.before) out.push("before: " + s.before);
+  if(s.after) out.push("after: " + s.after);
+  Object.entries(s.overrides||{}).forEach(([k,v]) => out.push("override " + k + ": " + v));
+  if(s.eval === false) out.push("eval: off");
+  (s.metrics||[]).forEach(m => out.push("+ metric " + m));
+  (s.exclude_metrics||[]).forEach(m => out.push("no " + m));
+  if(s.push_to) out.push("push to " + s.push_to);
+  return out;
+}
+function bars(rows){
+  const metrics = [...new Set(rows.flatMap(r => Object.keys(r.metrics)))].filter(m => !m.startsWith("decay"));
+  return `<div class="card">${metrics.map(m => `<p style="margin:14px 0 4px"><b>${m}</b></p><div class="bars">${rows.filter(r => r.metrics[m] != null).map((r,i) =>
+    `<span class="mute">${esc(r.id)}/${esc(r.label)}</span><div><div class="bar s${r.label==="base"?2:i%2}" style="width:${Math.min(100,r.metrics[m]*100)}%"></div></div><span>${pct(r.metrics[m])}</span>`).join("")}</div>`).join("")}</div>`;
+}
+function banner(msg){      // sticky status line with a small loader; banner(null) hides it
+  let el = $("#banner");
+  if(!msg){ el?.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "banner"; el.className = "toast"; document.body.append(el); }
+  el.innerHTML = '<span class="spin"></span>' + esc(msg);
+}
+function alertErr(title, msg){      // stays until closed
+  const el = document.createElement("div"); el.className = "alert";
+  el.innerHTML = `<button class="x" onclick="this.parentElement.remove()">×</button><b>${esc(title)}</b>${esc(msg)}`;
+  document.body.append(el);
+}
+async function run(name, smoke){
+  if(!live){ toast("Demo mode. Start the UI with  python run.py ui  to run on Colab"); return; }
+  banner("Creating the Colab notebook connection… a Colab tab will open");
+  let r;
+  try { r = await (await fetch("/api/run",{method:"POST",body:JSON.stringify({name,smoke})})).json(); }
+  catch(e){ r = {error: "could not reach the LASER server: " + e}; }
+  if(r.error){ banner(null); alertErr("Could not start the Colab run", r.error); return; }
+  pollRuns(name);
+}
+async function resumeRun(name, id){
+  const r = await (await fetch("/api/resume",{method:"POST",body:JSON.stringify({run_id:id})})).json();
+  if(r.error){ alertErr("Could not resume", r.error); return; }
+  banner("Reconnecting to Colab…");
+  pollRuns(name);
+}
+let colabRuns = [], alerted = new Set();
+async function pollRuns(name){
+  if(!live || view !== "detail" || sel !== name) return;
+  const before = colabRuns.filter(r => r.state === "succeeded").length;
+  try { colabRuns = (await (await fetch("/api/colab/runs/" + name)).json()).runs || []; } catch(e){ colabRuns = []; }
+  const el = $("#colabruns"); if(el) el.innerHTML = runsPanel();
+  clearTimeout(logTimer);
+  const cur = colabRuns[0];
+  if(cur && ["queued","connecting"].includes(cur.state)) banner(cur.state === "queued" ? "Creating the Colab notebook connection…" : "Waiting for you in the Colab tab: approve the connection");
+  else banner(null);
+  for(const r of colabRuns){      // one popup per failure
+    const key = r.run_id + ":" + r.state + ":" + (r.error?.step || "");
+    if(r.error && ["failed","paused"].includes(r.state) && !alerted.has(key)){
+      alerted.add(key);
+      alertErr(r.state === "paused" ? "A step failed. LASER keeps watching the notebook" : "Colab run failed",
+        `cell ${r.error.cell} (${r.error.step})${r.error.stage ? ", stage " + r.error.stage : ""}: ${r.error.message}`);
+    }
+  }
+  const active = colabRuns.some(r => !["succeeded","failed"].includes(r.state));
+  if(active) logTimer = setTimeout(() => pollRuns(name), 3000);
+  else if(colabRuns.filter(r => r.state === "succeeded").length > before) boot();      // new results were copied into runs/
+}
+function runsPanel(){
+  if(!colabRuns.length) return '<div class="card mute">No Colab runs yet. Press Run on Colab.</div>';
+  const pill = {queued:"queued", connecting:"waiting for you in the browser", preparing:"setting up", running:"running", paused:"paused", fetching:"copying results", succeeded:"succeeded", failed:"failed"};
+  const mark = {done:"✓ ", failed:"✗ ", running:"", pending:""};
+  return colabRuns.map(r => { const st = r.stage || {}, busy = !["succeeded","failed"].includes(r.state);
+    return `<div class="card" style="margin-bottom:10px"><b>${esc(r.run_id)}</b> <span class="tag">${busy ? '<span class="spin"></span>' : ""}${esc(pill[r.state] || r.state)}</span>
+    ${r.state === "failed" ? `<button class="sec" style="margin-left:8px" onclick="resumeRun('${r.experiment}','${r.run_id}')">Resume</button>` : ""}
+    <div class="pbar"><div style="width:${Math.round((r.progress || 0) * 100)}%"></div></div>
+    <p class="mute" style="font-size:13px;margin:4px 0">${Math.round((r.progress || 0) * 100)}% · ${esc(r.message || "")}${st.name ? " · stage " + st.index + "/" + st.total + " " + esc(st.name) + " (" + esc(st.phase) + ")" : ""}</p>
+    <div class="chips">${(r.steps || []).map(x => `<span class="tag ${x.status}">${mark[x.status] || ""}${esc(x.name)}</span>`).join("")}</div>
+    ${r.error ? `<p style="color:var(--warn);font-size:13px;margin:6px 0"><b>Error</b> in cell ${r.error.cell} (${esc(r.error.step)})${r.error.stage ? ", stage " + esc(r.error.stage) : ""}: ${esc(r.error.message)}</p>` : ""}
+    ${r.tail && busy ? `<pre style="white-space:pre-wrap;margin-top:6px;font-size:12px">${esc(r.tail)}</pre>` : ""}</div>`; }).join("");
+}
+let env = null;
+async function loadEnv(){ if(live){ env = await (await fetch("/api/env")).json(); render(); } }
+function envView(){
+  if(!live) return `<h2>Configure env</h2><div class="card mute">Demo mode. Start the UI with <code>python run.py ui</code> to store tokens.</div>`;
+  if(!env){ loadEnv(); return `<h2>Configure env</h2><p class="mute">loading…</p>`; }
+  const ok = (v, t) => `<span class="tag" style="${v ? "" : "color:var(--warn)"}">${t}: ${v ? "ok" : "missing"}</span>`;
+  return `<h2>Configure env</h2><p class="mute">Experiments run on Google Colab. Settings are stored only on this machine, in <code>${esc(env.file)}</code> in the project folder (git-ignored, permissions 600).</p>
+  <div class="split"><div class="card"><h3 style="margin-top:0">Hugging Face</h3>
+    <p class="mute" style="font-size:13px">Needed for gated models and <code>push_to</code> uploads (a write token). It is sent only to your Colab session, as an environment variable; the cell that sets it is deleted right after.</p>
+    <label>Access token ${env.hf_token ? '<span class="tag">saved: ' + esc(env.hf_token) + '</span>' : '<span class="tag">not set</span>'}</label><input id="hf" type="password" placeholder="hf_… (leave blank to keep)" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="pri" onclick="saveEnv()">Save</button><button class="sec" onclick="testHf()">Test token</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Colab connection</h3>
+    <p class="mute" style="font-size:13px">No Google setup in this app. When you press Run, LASER starts the Colab MCP server on this machine and a Colab tab opens in your signed-in browser. You approve the connection and choose a GPU runtime (Runtime > Change runtime type); LASER does the rest and copies the results into this project's <code>runs/</code> folder.</p>
+    <p>${ok(env.uvx, "uv (uvx)")} ${ok(env.mcp, "mcp package")}</p>
+    <p class="mute" style="font-size:12px">Missing? Run <code>pip install -r requirements.txt</code> in the project's Python environment.</p></div></div>`;
+}
+async function saveEnv(){
+  const v = id => ($("#"+id)?.value || "");
+  env = await (await fetch("/api/env",{method:"POST",body:JSON.stringify({hf_token:v("hf")})})).json();
+  toast("saved"); render();
+}
+async function testHf(){
+  const r = await (await fetch("/api/env/test",{method:"POST",body:"{}"})).json();
+  toast(r.ok ? "Hugging Face token works (user: " + r.user + ")" : r.error);
+}
+const DEMO_SRC = '"""Demo source (start the UI with python run.py ui to edit the real file)."""\nfrom laser import DatasetSpec, EvalSpec, Experiment, Stage\n\nexperiment = Experiment(\n    name="demo",\n    title="Demo",\n    description="demo",\n    base_model="Qwen/Qwen2.5-0.5B",\n    stages=[],\n    eval=EvalSpec(dataset=DatasetSpec(repo_id="openai/gsm8k", files="main/test-00000-of-00001.parquet")),\n)\n';
+let edit = {name:"", src:""};
+async function openEdit(name){
+  edit = {name, src:DEMO_SRC};
+  if(live){ const r = await fetch("/api/source/"+name); if(r.ok) edit.src = (await r.json()).source; }
+  go("edit");
+}
+const FIELD = {title:/\btitle="([^"\n]*)"/, description:/\bdescription="([^"\n]*)"/, model:/\bbase_model="([^"\n]*)"/};
+const getField = k => (edit.src.match(FIELD[k]) || [])[1];
+function setField(k, v){
+  const key = {title:"title", description:"description", model:"base_model"}[k];
+  edit.src = edit.src.replace(FIELD[k], () => `${key}="${v.replace(/["\\\n]/g, "")}"`);
+  $("#src").value = edit.src;
+}
+function editView(){
+  const e = D.experiments.find(x => x.name === edit.name) || {stages:[]};
+  const field = (k, label) => getField(k) === undefined
+    ? `<label>${label}</label><input disabled value="(set in code)">`
+    : `<label>${label}</label><input value="${esc(getField(k))}" oninput="setField('${k}', this.value)">`;
+  return `<button class="back" onclick="go('detail')">← Back to experiment</button><h2>Edit: ${esc(e.title||edit.name)}</h2>
+  <p class="mute">Quick fields rewrite the matching line in <code>experiments/${esc(edit.name)}/experiment.py</code>; everything else (stages, parameters, rewards, data cleanup) is edited in the code on the right.</p>
+  <div class="split" style="margin-top:12px"><div class="card">
+  ${field("title","Title")}${field("description","Description")}${field("model","Base model (Hugging Face id)")}
+  <label>Stages (read-only summary)</label>${e.stages.map(s=>`<div class="node" style="margin:4px 0"><b>${esc(s.name)}</b><span>${s.method}${s.reward?" · "+s.reward:""}</span></div>`).join("")||'<p class="mute">-</p>'}
+  <div class="row" style="margin-top:16px"><button class="pri" onclick="saveEdit()">Save</button><button class="sec" onclick="go('detail')">Cancel</button></div>
+  <p class="mute" style="font-size:12px">Saving checks the file loads and keeps a copy as experiment.py.bak.</p></div>
+  <div><textarea id="src" spellcheck="false" oninput="edit.src=this.value" style="width:100%;min-height:520px;background:var(--code);color:var(--codeink);border:0;border-radius:10px;padding:14px;font:12.5px/1.5 ui-monospace,monospace;resize:vertical">${esc(edit.src)}</textarea></div></div>`;
+}
+async function saveEdit(){
+  if(!live){ toast("Demo mode. Start the UI with  python run.py ui  to save changes"); return; }
+  const r = await (await fetch("/api/save",{method:"POST",body:JSON.stringify({name:edit.name,source:edit.src})})).json();
+  toast(r.saved ? "saved " + r.saved : r.error);
+  if(r.saved){ await boot(); go("detail"); }
+}
+function newView(){
+  const methods = Object.keys(D.registry.methods);
+  const code = `from laser import DatasetSpec, EvalSpec, Experiment, Stage, register_reward\n\n# optional: your own reward, algorithm or data cleanup goes in this file\n\ntrain = DatasetSpec(repo_id="${draft.dataset}", files="${draft.files}", format="${draft.format}")\n\nexperiment = Experiment(\n    name="${draft.name}",\n    base_model="${draft.model}",\n    stages=[\n${draft.stages.map((m,i)=>`        Stage("${m}${draft.stages.filter(x=>x===m).length>1?i+1:""}", "${m}", dataset=train),`).join("\n")}\n    ],\n    eval=EvalSpec(dataset=train, evaluator="reward_mean", params=dict(reward="math_exact")),\n)`;
+  return `<h2>New experiment</h2><p class="mute">Creates <code>experiments/${esc(draft.name)}/experiment.py</code>. Edit that file to tune stages, add a data cleanup, reward or algorithm.</p>
+  <div class="split" style="margin-top:12px"><div class="card"><label>Name</label><input id="f-name" value="${esc(draft.name)}" oninput="draft.name=this.value.replace(/[^a-z0-9_]/g,'');preview()">
+  <label>Base model (Hugging Face id)</label><input id="f-model" value="${esc(draft.model)}" oninput="draft.model=this.value;preview()">
+  <label>Dataset (Hugging Face repo id)</label><input id="f-dataset" value="${esc(draft.dataset)}" oninput="draft.dataset=this.value;preview()">
+  <label>Dataset file in the repo</label><input id="f-files" value="${esc(draft.files)}" oninput="draft.files=this.value;preview()">
+  <label>Stages, in order</label>${draft.stages.map((m,i)=>`<div class="row"><select onchange="draft.stages[${i}]=this.value;render()">${methods.map(x=>`<option ${x===m?"selected":""}>${x}</option>`).join("")}</select><button class="sec" onclick="draft.stages.splice(${i},1);render()">remove</button></div><p class="mute" style="font-size:12px;margin:0">${esc(D.registry.methods[m]?.description||"")}</p>`).join("")}
+  <div class="row"><button class="sec" onclick="draft.stages.push('${methods[0]}');render()">+ stage</button></div>
+  <div class="row" style="margin-top:16px"><button class="pri" onclick="create()">Create experiment</button></div></div>
+  <div><pre id="code">${esc(code)}</pre></div></div>`;
+}
+function preview(){ const keep = document.activeElement.id, pos = document.activeElement.selectionStart; render(); const el = $("#"+keep); if(el){ el.focus(); el.setSelectionRange(pos,pos); } }
+async function create(){
+  if(!live){ toast("Demo mode. The equivalent: python run.py new "+draft.name+" --stages "+draft.stages.join(",")); return; }
+  const r = await (await fetch("/api/new",{method:"POST",body:JSON.stringify(draft)})).json();
+  toast(r.created ? "created " + r.created : r.error); if(r.created) boot();
+}
+const cmp = {exp:null, runs:null, metric:null};
+function runsOf(e){ return [...new Set((e.runs||[]).map(r => r.id))]; }
+function cmpExp(){
+  const withRuns = D.experiments.filter(x => runsOf(x).length);
+  const e = withRuns.find(x => x.name === cmp.exp) || withRuns.find(x => x.name === sel) || withRuns[0];
+  if(e && cmp.exp !== e.name){ cmp.exp = e.name; cmp.runs = new Set(runsOf(e)); cmp.metric = null; }
+  return e;
+}
+function pickExp(n){ cmp.exp = n; const e = D.experiments.find(x => x.name === n); cmp.runs = new Set(runsOf(e)); cmp.metric = null; render(); }
+function toggleRun(id){ cmp.runs.has(id) ? cmp.runs.delete(id) : cmp.runs.add(id); render(); }
+function tweaks(e, id){   // what this run changed, as a short text
+  const c = (e.run_configs||{})[id]; if(!c) return "";
+  return [...(c.overrides||[]), ...(c.smoke ? ["smoke"] : [])].join(", ");
+}
+function compare(){
+  const e = cmpExp();
+  if(!e) return `<h2>Compare</h2><div class="card mute" style="margin-top:12px">Run an experiment first.</div>`;
+  const ids = runsOf(e), chosen = ids.filter(id => cmp.runs.has(id));
+  const rows = e.runs.filter(r => cmp.runs.has(r.id));
+  const metrics = [...new Set(e.runs.flatMap(r => Object.keys(r.metrics)))];
+  cmp.metric = metrics.includes(cmp.metric) ? cmp.metric : metrics[0];
+  const stageOrder = ["base", ...e.stages.map(s => s.name)];
+  const get = (id, st) => e.runs.find(r => r.id === id && r.label === st)?.metrics;
+  const fmtDelta = (v, b) => b == null ? "" : ` <span class="mute">(${v-b>=0?"+":""}${((v-b)*100).toFixed(1)})</span>`;
+
+  const perRun = chosen.map(id => { const base = get(id, "base");
+    return `<div class="card" style="margin-top:12px;overflow:auto"><p><b>${esc(id)}</b> <span class="mute">${tweaks(e,id) ? "· changed: <code>"+esc(tweaks(e,id))+"</code>" : "· default settings"}</span></p>
+    <table><tr><th>stage</th>${metrics.map(m=>`<th>${m}</th>`).join("")}</tr>
+    ${stageOrder.filter(st => get(id, st)).map(st => { const ms = get(id, st);
+      return `<tr><td>${st}</td>${metrics.map(m => ms[m]==null ? "<td>-</td>" : `<td>${pct(ms[m])}${st!=="base"?fmtDelta(ms[m], base?.[m]):""}</td>`).join("")}</tr>`; }).join("")}</table></div>`; }).join("");
+
+  const side = chosen.length < 2 ? `<div class="card mute">Select two or more runs to compare them stage by stage.</div>` :
+    `<div class="card" style="overflow:auto"><div class="row"><span class="mute">Metric</span><select style="max-width:280px" onchange="cmp.metric=this.value;render()">${metrics.map(m=>`<option ${m===cmp.metric?"selected":""}>${m}</option>`).join("")}</select></div>
+    <table><tr><th>stage</th>${chosen.map((id,i)=>`<th>${esc(id)}${i===0?' <span class="mute">(reference)</span>':""}</th>`).join("")}</tr>
+    ${stageOrder.filter(st => chosen.some(id => get(id, st))).map(st => { const ref = get(chosen[0], st)?.[cmp.metric];
+      return `<tr><td>${st}</td>${chosen.map((id,i) => { const v = get(id, st)?.[cmp.metric]; return v==null ? "<td>-</td>" : `<td>${pct(v)}${i>0?fmtDelta(v, ref):""}</td>`; }).join("")}</tr>`; }).join("")}</table></div>`;
+
+  return `<h2>Compare runs</h2><p class="mute">Pick an experiment, pick the runs to include, and read the results stage by stage. Runs of one experiment differ in the hyperparameters or stages they changed.</p>
+  <div class="card" style="margin-top:12px"><label style="margin-top:0">Experiment</label><select onchange="pickExp(this.value)">${D.experiments.filter(x=>runsOf(x).length).map(x=>`<option value="${x.name}" ${x.name===e.name?"selected":""}>${esc(x.title||x.name)}</option>`).join("")}</select>
+  <label>Runs</label><div class="row">${ids.map(id=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);cursor:pointer"><input type="checkbox" style="width:auto" ${cmp.runs.has(id)?"checked":""} onchange="toggleRun('${id}')">${esc(id)}</label>`).join("")}</div></div>
+  <h3>Stage-wise results per run</h3>${perRun || '<div class="card mute">No run selected.</div>'}
+  <h3>Run against run</h3>${side}
+  <h3>Chart</h3>${rows.length ? bars(rows) : ""}
+  <p class="hint"><code>python run.py compare ${e.name}</code> prints the same tables with paired significance tests.</p>`;
+}
+boot();
+</script></body></html>

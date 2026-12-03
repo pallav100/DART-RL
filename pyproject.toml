@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "laser-rl"
+version = "0.1.0"
+description = "LASER: reusable stages (training methods, rewards, evaluators, inference) for LoRA/GRPO experiments"
+requires-python = ">=3.10"
+# torch is not listed: Colab ships it, and a local install brings its own build
+dependencies = ["transformers", "peft", "accelerate", "huggingface_hub", "pyarrow", "absl-py", "nltk", "langdetect", "immutabledict"]
+
+[project.optional-dependencies]
+vllm = ["vllm"]      # CUDA only: fast inference
+
+[tool.setuptools.packages.find]
+include = ["laser*"]
