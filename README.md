@@ -59,7 +59,7 @@ To add an experiment, create `experiments/<name>/experiment.py` that defines `ex
 
 To run an experiment from a Colab cell: `from laser import runner; runner.run_experiment(runner.load_experiment("ifeval_lora_grpo"))`.
 
-The legacy scripts (`experiments/ifeval_lora_grpo/legacy/`: `training_methods/`, `batch_inference*.py`, `experiments/ifeval_lora_grpo/eval/evaluation.py`) and the two Colab notebooks still work and are unchanged. `experiments/ifeval_lora_grpo/eval/` also holds the official IFEval scorer, which the framework reuses.
+The legacy scripts (`experiments/ifeval_lora_grpo/legacy/`: `training_methods/`, `batch_inference*.py`, `experiments/ifeval_lora_grpo/regex_evaluator`) and the two Colab notebooks still work and are unchanged. `experiments/ifeval_lora_grpo/regex_evaluator` also holds the official IFEval scorer, which the framework reuses.
 
 ## Installation
 
